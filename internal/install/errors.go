@@ -9,6 +9,7 @@ const (
 	CodeNoMinecraft     = "no-minecraft"
 	CodeManifestInvalid = "manifest-invalid"
 	CodeDiskFull        = "disk-full"
+	CodeLauncherRunning = "launcher-running"
 )
 
 type UserError struct {

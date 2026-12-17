@@ -14,6 +14,7 @@ type State struct {
 	Files            map[string]string `json:"files"`
 	ServerAddress    string            `json:"serverAddress"`
 	FirstInstallDone bool              `json:"firstInstallDone"`
+	OverridesSHA512  string            `json:"overridesSha512,omitempty"`
 }
 
 func LoadState(p Paths) (State, error) {
