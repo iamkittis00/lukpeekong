@@ -1,0 +1,19 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "lukpeekong",
+  "outputfilename": "LukPeeKong-Setup",
+  "frontend:install": "npm ci",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "ลูกพี่ก้อง"
+  },
+  "info": {
+    "companyName": "ลูกพี่ก้อง",
+    "productName": "ลูกพี่ก้อง",
+    "productVersion": "1.0.0",
+    "copyright": "ลูกพี่ก้อง",
+    "comments": "ตัวติดตั้งแพ็ก mod สำหรับเข้าเซิร์ฟลูกพี่ก้อง"
+  }
+}

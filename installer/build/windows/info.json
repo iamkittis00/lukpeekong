@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "file_version": "{{.Info.ProductVersion}}"
+  },
+  "info": {
+    "0000": {
+      "ProductVersion": "{{.Info.ProductVersion}}",
+      "CompanyName": "ลูกพี่ก้อง",
+      "FileDescription": "ตัวติดตั้งลูกพี่ก้อง",
+      "LegalCopyright": "{{.Info.Copyright}}",
+      "ProductName": "ลูกพี่ก้อง",
+      "Comments": "{{.Info.Comments}}"
+    }
+  }
+}
