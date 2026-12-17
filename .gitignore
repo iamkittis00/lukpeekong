@@ -1,0 +1,12 @@
+docs/superpowers/
+docs/CODE_NOTES.md
+.superpowers/
+.claude/
+CLAUDE.md
+server/.env.server
+dist/
+installer/build/bin/
+installer/frontend/node_modules/
+installer/frontend/dist/
+__pycache__/
+.pytest_cache/
