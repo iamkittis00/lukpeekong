@@ -1,0 +1,325 @@
+{
+  "fabricLoader": "0.20.1",
+  "files": [
+    {
+      "slug": "appleskin",
+      "path": "mods/appleskin-fabric-mc1.21-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/b5ZiCjAr/appleskin-fabric-mc1.21-3.0.6.jar",
+      "sha512": "accbb36b863bdeaaeb001f7552534f3bdf0f27556795cf8e813f9b32e7732450ec5133da5e0ec9b92dc22588c48ffb61577c375f596dc351f15c15ce6a6f4228",
+      "side": "both",
+      "size": 1082585
+    },
+    {
+      "slug": "architectury-api",
+      "path": "mods/architectury-13.0.12-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/WklfM1A0/architectury-13.0.12-fabric.jar",
+      "sha512": "e436b24aa54f9401bd0c3bfff95fd8df1fe44ebb7ea6e41aca0b337e09413265fbf96761065b8d7ebf3fabe45bd0fad0dee43d302efbf43e7bb8853dc9c821af",
+      "side": "both",
+      "size": 600949
+    },
+    {
+      "slug": "balm",
+      "path": "mods/balm-fabric-1.21.1-21.0.68.jar",
+      "url": "https://cdn.modrinth.com/data/MBAkmtvl/versions/miz9Tmdt/balm-fabric-1.21.1-21.0.68.jar",
+      "sha512": "4be80c0bffabfc1299191b094d9d1455e2edefc040e2d5c107d5d80495bc3f3890304de1ee1fc97d74288e38b1fed24a0c6685ae5b01d46d7fbbedd00dce7e59",
+      "side": "both",
+      "size": 808195
+    },
+    {
+      "slug": "chunky",
+      "path": "mods/Chunky-Fabric-1.4.23.jar",
+      "url": "https://cdn.modrinth.com/data/fALzjamp/versions/RVFHfo1D/Chunky-Fabric-1.4.23.jar",
+      "sha512": "02ca6af1ed31e9ebc51af20948a2afb670fe653c80aaeb990947caf6b655d6ab8eda3f1b64ef478633b67ef5d2fd0d1fe67e2107a4a522ef45fd1f183c9a6c9c",
+      "side": "server",
+      "size": 342979
+    },
+    {
+      "slug": "cloth-config",
+      "path": "mods/cloth-config-15.0.166-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/cJ3qekXn/cloth-config-15.0.166-fabric.jar",
+      "sha512": "f6f45ffb35a534d86cffd04131109c5011843ce910a17599485a9658e0697528e2735e8f2253fd7fc3ec8f46d7e0404275ff1bac2327644ed7219961aeaf9551",
+      "side": "both",
+      "size": 1157952
+    },
+    {
+      "slug": "cooking-for-blockheads",
+      "path": "mods/cookingforblockheads-fabric-1.21.1-21.1.26.jar",
+      "url": "https://cdn.modrinth.com/data/vJnhuDde/versions/XhMuHJNc/cookingforblockheads-fabric-1.21.1-21.1.26.jar",
+      "sha512": "bb16794c140f8fe1df16ccaf2873df4f95276aa2f9249173c61e3799447a0916f48789c0c85e84fda54f00dfb8b7a32e6f506dfa99493ae1bc6de5e0f40b2d3e",
+      "side": "both",
+      "size": 1304574
+    },
+    {
+      "slug": "easyauth",
+      "path": "mods/easyauth-mc1.21-3.5.3.jar",
+      "url": "https://cdn.modrinth.com/data/aZj58GfX/versions/uUtIhUub/easyauth-mc1.21-3.5.3.jar",
+      "sha512": "0f4736827f9c8c423c78c850b3b05970e8880990fc3895cea1bfade78b7bf6a7b577fe199bccf8f0ac4ff66615e933243096dd4bbd17f9258b662e003ddfb83a",
+      "side": "server",
+      "size": 24294029
+    },
+    {
+      "slug": "ecologics",
+      "path": "mods/Ecologics-Fabric-1.21.1-2.3.12.jar",
+      "url": "https://cdn.modrinth.com/data/NCKpPR0Z/versions/SeBj4pb2/Ecologics-Fabric-1.21.1-2.3.12.jar",
+      "sha512": "9002132af45a62b4124070ebbf069e0b9edf07358330a5a5c71af88e61729aa86325ec55317dcd36e2658afa5623cc6b53bd234839c124252b7c1850f42e1ee6",
+      "side": "both",
+      "size": 3202023
+    },
+    {
+      "slug": "emotecraft",
+      "path": "mods/emotecraft-for-MC1.21.1-2.4.12-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/pZ2wrerK/versions/daqt5qcK/emotecraft-for-MC1.21.1-2.4.12-fabric.jar",
+      "sha512": "c5b7211468e657c321e574f5179547407ad6a4d82c290dc747fde500e2c3b4e8b49bff1ea95da4ff2111e228c86edf72d6ceb084fbb9c2ec01f3d6d7c7424ae0",
+      "side": "both",
+      "size": 863362
+    },
+    {
+      "slug": "entity-model-features",
+      "path": "mods/entity_model_features-3.3.16-1.21-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/NZ6CBwrX/entity_model_features-3.3.16-1.21-fabric.jar",
+      "sha512": "ac9f286cefa49cc61ba27dfb8784cf3911c9795875990fcc992e96e97d37f235881249f8631ae645a0be54c8ebc6f7d607c5575e74316f2b085cf70e97b9de95",
+      "side": "client",
+      "size": 672858
+    },
+    {
+      "slug": "entitytexturefeatures",
+      "path": "mods/entity_texture_features-7.2.10-1.21-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/K9qVnk6O/entity_texture_features-7.2.10-1.21-fabric.jar",
+      "sha512": "88e626f628fe43f8379360dc97fe38b75f3fcbca074d213b44817cc6fd3cf5da86265b1391a08450a2849e448d67d1b2d1d47570da1d49d0e12539c8180af2d2",
+      "side": "client",
+      "size": 830040
+    },
+    {
+      "slug": "fa-player-extension",
+      "path": "resourcepacks/FA+Player-v1.1.zip",
+      "url": "https://cdn.modrinth.com/data/TAIMVZCL/versions/Wj7NeGjP/FA%2BPlayer-v1.1.zip",
+      "sha512": "d2a5c46ae53e4bb6355604a1ade253ab49f1deb205f5ee69085014965241d3c9623204951ab174a5dbdaf24d9b25ecae9a1638cc6a13d780b398a6d70d157a4e",
+      "side": "client",
+      "size": 110203
+    },
+    {
+      "slug": "fabric-api",
+      "path": "mods/fabric-api-0.116.19+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar",
+      "sha512": "f63299c1af20f56938b34cfdd800dceb867906cd02c4c9ff05181c5f2bf4b4511febe4e0ff47541ed22684db560974b4de93952c11cc5ea77165a7c614f26b82",
+      "side": "both",
+      "size": 2453994
+    },
+    {
+      "slug": "farmers-delight-refabricated",
+      "path": "mods/FarmersDelight-1.21.1-3.3.6+refabricated.jar",
+      "url": "https://cdn.modrinth.com/data/7vxePowz/versions/wbVXT4Ua/FarmersDelight-1.21.1-3.3.6%2Brefabricated.jar",
+      "sha512": "2667773f31494a1f3e8f6adf2308406fd35f5f05572ef23709fd5450489ff85f789a57b036c1650d1b4b292b9b5ca5c93d2d5d8dc0cb686a6c5831ef872b1f5b",
+      "side": "both",
+      "size": 3243316
+    },
+    {
+      "slug": "farming-for-blockheads",
+      "path": "mods/farmingforblockheads-fabric-1.21.1-21.1.14.jar",
+      "url": "https://cdn.modrinth.com/data/4WJZr8JU/versions/Zgw3iAXG/farmingforblockheads-fabric-1.21.1-21.1.14.jar",
+      "sha512": "05e9097b015df30b62692ff4e9392702bf22e2b80d1c24f549fa1a7fd5f51240f9e06949190aacd89c8f1e7b532294b7d841da1a48f6a9a40f2467a789a9643c",
+      "side": "both",
+      "size": 926889
+    },
+    {
+      "slug": "ferrite-core",
+      "path": "mods/ferritecore-7.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/sOzRw3CG/ferritecore-7.0.3-fabric.jar",
+      "sha512": "3ad31620fac4ff44327dc7dedbe162b2d978f3f246dc16255a6e400ce9592a0d326fe36a626f3c1bf30a11f813093cbb4dcc107af039cff724d0cdf648541fdf",
+      "side": "server",
+      "size": 123450
+    },
+    {
+      "slug": "fresh-animations",
+      "path": "resourcepacks/FreshAnimations_v1.11.2_1.20+.zip",
+      "url": "https://cdn.modrinth.com/data/50dA9Sha/versions/HC1XRKGD/FreshAnimations_v1.11.2_1.20%2B.zip",
+      "sha512": "e64c2fc73d2c61f6814d1223ac2a2bb1dda7ed55edb75efef23449475140a42ef2a490c4789f42e022eca96ffa6b50b63de70a2858fc7b257421b36aab5c10b3",
+      "side": "client",
+      "size": 742790
+    },
+    {
+      "slug": "friends-and-foes",
+      "path": "mods/friendsandfoes-fabric-5.0.8+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/POQ2i9zu/versions/d5a6SLKn/friendsandfoes-fabric-5.0.8%2Bmc1.21.1.jar",
+      "sha512": "9d2c66c3b81e92f8ca8faf7ee1cf60a0741a0d80058de68a5fe09b929e296cb969a25c4447c603d1248c4f082390700ab442b10ebfb027dd2e51ae7eb4ae7abb",
+      "side": "both",
+      "size": 5305145
+    },
+    {
+      "slug": "frozenlib",
+      "path": "mods/FrozenLib-2.2.4-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/9KawNmQc/versions/GdadG0oj/FrozenLib-2.2.4-mc1.21.1.jar",
+      "sha512": "2fe0816d77ea68a644efec183050f6e0a2f7c7f228dfb8267f015cc13fb2e78af89820692234a7279673710116adc668f39d24fe066d205c0c2bb78408ffd0c5",
+      "side": "both",
+      "size": 1665090
+    },
+    {
+      "slug": "glitchcore",
+      "path": "mods/GlitchCore-fabric-1.21.1-2.1.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/s3dmwKy5/versions/sux8kYHe/GlitchCore-fabric-1.21.1-2.1.0.2.jar",
+      "sha512": "8dd57a9c2d63d8f9b9f3e2fd377eacab640c344a1a7dd2bf3a9a2fb0acab69899cfec40c8277fe9e3e9250bed36304f886b2e1a0f9aa7059ef8a6d8aa60962c1",
+      "side": "both",
+      "size": 329237
+    },
+    {
+      "slug": "jade",
+      "path": "mods/Jade-1.21.1-Fabric-15.11.1.jar",
+      "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/UyQM9mfd/Jade-1.21.1-Fabric-15.11.1.jar",
+      "sha512": "35470abc118e0af2eeb5a746c034fc0222a77252f74b8f63a4176465db7cb41cff9693d74c1374a33d57ccd78571389e21fb2bfcbdbfef4a893f19700acce55d",
+      "side": "both",
+      "size": 754374
+    },
+    {
+      "slug": "jamlib",
+      "path": "mods/jamlib-fabric-1.3.6+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/IYY9Siz8/versions/wWGzYPkM/jamlib-fabric-1.3.6%2B1.21.1.jar",
+      "sha512": "9faeb50d37b39a3484a7147912f046d6ce5e648a0f50df5a90c98154e008560be3af56ad8f92ca1205b2bafa14833c549c34b36971b62f01d5f9907e30cc7fc0",
+      "side": "both",
+      "size": 187766
+    },
+    {
+      "slug": "lets-do-beachparty",
+      "path": "mods/letsdo-beachparty-fabric-2.1.7.jar",
+      "url": "https://cdn.modrinth.com/data/GyKzAh3l/versions/U9SUH5a3/letsdo-beachparty-fabric-2.1.7.jar",
+      "sha512": "1c9da7d403d581781e601579f8db9b000cc6caa48b3c53a5ec4cbdd5be2049fc4c1d5402841d96312ec9288dea0242c3c02f357445c97f3b0ae7f9a2ce311912",
+      "side": "both",
+      "size": 7695821
+    },
+    {
+      "slug": "lets-do-farm-charm",
+      "path": "mods/letsdo-farm_and_charm-fabric-1.1.31.jar",
+      "url": "https://cdn.modrinth.com/data/HJetCzWo/versions/Si1XB1sv/letsdo-farm_and_charm-fabric-1.1.31.jar",
+      "sha512": "7b8c5eb59f25a54bbf126e62b1fd7a5e17aaed8dfb84e7591bd56c4f9928064a583a9905581be59aee8e14967db7c482e6f084d650fda9fc7504591d6d940f62",
+      "side": "both",
+      "size": 2844578
+    },
+    {
+      "slug": "lets-do-foundation",
+      "path": "mods/letsdo-foundation-fabric-1.1.0.jar",
+      "url": "https://cdn.modrinth.com/data/fUmGbGfK/versions/m8xoJDLo/letsdo-foundation-fabric-1.1.0.jar",
+      "sha512": "f668769da20a6fae174bdaae0c095ba538aa1a6d7ac5f4b647b587b50bdae402e452a70d7579ed8d96bbc4a755bff7d4065d0a12df18065dbb6837463b59fb11",
+      "side": "both",
+      "size": 757023
+    },
+    {
+      "slug": "lets-do-herbalbrews",
+      "path": "mods/letsdo-herbalbrews-fabric-1.1.4.jar",
+      "url": "https://cdn.modrinth.com/data/Eh11TaTm/versions/43g8sVYA/letsdo-herbalbrews-fabric-1.1.4.jar",
+      "sha512": "08dc756092b5ffa7bf820761ad43ff4e87cb10b46f4c9fbfe54b4b2dc917c15c5ca98a672ed7f146d956e56b93f3d56d603d307c5b68d5756fca6c9d9f890490",
+      "side": "both",
+      "size": 752135
+    },
+    {
+      "slug": "lets-do-meadow",
+      "path": "mods/letsdo-meadow-fabric-1.4.12.jar",
+      "url": "https://cdn.modrinth.com/data/ra7o6Sl7/versions/pbLnjFH7/letsdo-meadow-fabric-1.4.12.jar",
+      "sha512": "da5af6a53988523b42de57b3d88d917e6816a249f609878f996b21e1e238c8d42a80132a76991a1fcd69ab5a257edb67197c49183a25fb3c2bcee0f5bbc5f06a",
+      "side": "both",
+      "size": 2273094
+    },
+    {
+      "slug": "lets-do-vinery",
+      "path": "mods/letsdo-vinery-fabric-1.5.6.jar",
+      "url": "https://cdn.modrinth.com/data/1DWmBJVA/versions/r0pP4RB4/letsdo-vinery-fabric-1.5.6.jar",
+      "sha512": "b99065c39fead693ff4fac578d89feb60b047cfa30ffb7cef4e81179aab408e4f8c1437e9632cfb7c89e16fd7557890db2f47af69351220ea2d60e23ba672231",
+      "side": "both",
+      "size": 2528680
+    },
+    {
+      "slug": "lithium",
+      "path": "mods/lithium-fabric-0.15.4+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/N08Z8wog/lithium-fabric-0.15.4%2Bmc1.21.1.jar",
+      "sha512": "182064b00e6315e2255b857eaab8eb759e6b042ebd4cc8b855ff0d93f875a5a7188fac49f878d7b29d4ef7e6b6341190ad7f6f6f39f4a6d2c62003468b08e4c6",
+      "side": "server",
+      "size": 797454
+    },
+    {
+      "slug": "moonlight",
+      "path": "mods/moonlight-1.21.1-3.9.6-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/twkfQtEc/versions/4g3zwMbd/moonlight-1.21.1-3.9.6-fabric.jar",
+      "sha512": "566f7c287ed1427dda98125ea1024332d44bcf21f8d65d12c9f7b7f44f5282d57b86dd1e9b7d5f38929acc0bf5d5f8a23e668af5aba81b467a2886cb46a781fc",
+      "side": "both",
+      "size": 2432646
+    },
+    {
+      "slug": "naturalist",
+      "path": "mods/naturalist-2.0.7-fabric-1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/F8BQNPWX/versions/VzAOvO8M/naturalist-2.0.7-fabric-1.21.1.jar",
+      "sha512": "ead3171f72f4291a242344cf3327ec8813ea020efe630889c0c9c331804a47542d1624c45ab072d9d467cad1542ab18a1cffc995efa793d4960444f410761392",
+      "side": "both",
+      "size": 11281261
+    },
+    {
+      "slug": "not-enough-animations",
+      "path": "mods/notenoughanimations-fabric-1.12.8-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/MPCX6s5C/versions/9CfN3uQ6/notenoughanimations-fabric-1.12.8-mc1.21.1.jar",
+      "sha512": "36401b4aa635979f2a257934e1a20f77b49903260dbc6db50758c993b7788bc1710f788ead4441079aafc7dc771b4720dea832f7c464cc4b95df3938c8c9f46d",
+      "side": "client",
+      "size": 1878956
+    },
+    {
+      "slug": "rightclickharvest",
+      "path": "mods/rightclickharvest-fabric-4.7.2-1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/Cnejf5xM/versions/JqeQCUUW/rightclickharvest-fabric-4.7.2-1.21.1.jar",
+      "sha512": "c2ae8026993c410e967d45fe8f9f385606b11d7c044ad560333cc5d1c0db02ad716578720548ffd1752a8816dfcdc652707f5de559d833f8a0dc8e1cb1055857",
+      "side": "both",
+      "size": 287566
+    },
+    {
+      "slug": "serene-seasons",
+      "path": "mods/SereneSeasons-fabric-1.21.1-10.1.0.9.jar",
+      "url": "https://cdn.modrinth.com/data/e0bNACJD/versions/q34wStJM/SereneSeasons-fabric-1.21.1-10.1.0.9.jar",
+      "sha512": "61d060518c4f6272a2c6977dfc2debb5f9ef6726449d01facf53cd040b5847804ad41641fdf1ecde02ad78f74bcb094fbf363d596a1c8183c2f078a516c03277",
+      "side": "both",
+      "size": 389904
+    },
+    {
+      "slug": "simple-voice-chat",
+      "path": "mods/voicechat-fabric-1.21.1-2.6.28.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/qhaeuCW2/voicechat-fabric-1.21.1-2.6.28.jar",
+      "sha512": "7d484a66e8b47410f48eb51592eccc9128873bc831a76bb32b3e3215c8de88613799d95ce8614c4a2af7402ff224115be7578b873c68d0d3acdb226bf0167604",
+      "side": "both",
+      "size": 5389009
+    },
+    {
+      "slug": "skinrestorer",
+      "path": "mods/skinrestorer-2.11.1+1.21-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/ghrZDhGW/versions/lvRKajvV/skinrestorer-2.11.1%2B1.21-fabric.jar",
+      "sha512": "4b4a0e0964923fe74f3ded5c65d8324af1e8522daf0a5e89bd808c19b110373e40faea2b9e6e18f8849b35e58ca3c2127ac71d2abfc56f5b0713acc9cf735776",
+      "side": "server",
+      "size": 291538
+    },
+    {
+      "slug": "sodium",
+      "path": "mods/sodium-fabric-0.8.15+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/P6SEPTir/sodium-fabric-0.8.15%2Bmc1.21.1.jar",
+      "sha512": "76c151defafcee9aedcdfaee142bc9ca426bd2b2cccd15994e10c5a4ed8d7e0c3e2b38466cd3b4810d125908a091576f6e5e9908be016dc62fb6c23843e4f8a0",
+      "side": "client",
+      "size": 1578370
+    },
+    {
+      "slug": "supplementaries",
+      "path": "mods/supplementaries-1.21.1-4.1.6-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/fFEIiSDQ/versions/ECVvjDKe/supplementaries-1.21.1-4.1.6-fabric.jar",
+      "sha512": "7591c0c2ff3e4ca06a658806aff911e3d086328a48627877c3934e66ab8b94e176f983c061bfdcc701e85cc28809eaa32c704ce3fb6db7cea56f85638c4b9e30",
+      "side": "both",
+      "size": 13780017
+    },
+    {
+      "slug": "tide",
+      "path": "mods/tide-fabric-1.21.1-2.1.1.jar",
+      "url": "https://cdn.modrinth.com/data/die1AF7i/versions/ztNu3GtG/tide-fabric-1.21.1-2.1.1.jar",
+      "sha512": "762cdeaa9dab0d0b7f97c87a05ecc52ad126936999ae9b2d9db213f4410342496838039ad345c8808120598d356b8c212b51dc364a66cd4825bc236384bfa150",
+      "side": "both",
+      "size": 2236420
+    },
+    {
+      "slug": "wilder-wild",
+      "path": "mods/WilderWild-4.2.1-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/AtHRJSUW/versions/LGumUR4U/WilderWild-4.2.1-mc1.21.1.jar",
+      "sha512": "14fff8800f61b9c177d97b4b0143e79f5479082cf7cff956b6f27eed5c1bd1e0345685d17943eac5ff793996f64cdfd9e929e68508da0b66d83924a47e34d8e2",
+      "side": "both",
+      "size": 29831233
+    }
+  ]
+}

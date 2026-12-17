@@ -1,0 +1,140 @@
+{
+  "packVersion": 1,
+  "minecraft": "1.21.1",
+  "server": {
+    "name": "ลูกพี่ก้อง",
+    "address": "223.206.41.97:25565"
+  },
+  "mods": [
+    {
+      "slug": "fabric-api",
+      "side": "both"
+    },
+    {
+      "slug": "farmers-delight-refabricated",
+      "side": "both"
+    },
+    {
+      "slug": "lets-do-farm-charm",
+      "side": "both"
+    },
+    {
+      "slug": "lets-do-vinery",
+      "side": "both"
+    },
+    {
+      "slug": "lets-do-meadow",
+      "side": "both"
+    },
+    {
+      "slug": "lets-do-herbalbrews",
+      "side": "both"
+    },
+    {
+      "slug": "lets-do-beachparty",
+      "side": "both"
+    },
+    {
+      "slug": "rightclickharvest",
+      "side": "both"
+    },
+    {
+      "slug": "farming-for-blockheads",
+      "side": "both"
+    },
+    {
+      "slug": "cooking-for-blockheads",
+      "side": "both"
+    },
+    {
+      "slug": "serene-seasons",
+      "side": "both"
+    },
+    {
+      "slug": "naturalist",
+      "side": "both"
+    },
+    {
+      "slug": "friends-and-foes",
+      "side": "both"
+    },
+    {
+      "slug": "ecologics",
+      "side": "both"
+    },
+    {
+      "slug": "wilder-wild",
+      "side": "both"
+    },
+    {
+      "slug": "supplementaries",
+      "side": "both"
+    },
+    {
+      "slug": "tide",
+      "side": "both"
+    },
+    {
+      "slug": "emotecraft",
+      "side": "both"
+    },
+    {
+      "slug": "simple-voice-chat",
+      "side": "both"
+    },
+    {
+      "slug": "appleskin",
+      "side": "both"
+    },
+    {
+      "slug": "jade",
+      "side": "both"
+    },
+    {
+      "slug": "entity-model-features",
+      "side": "client"
+    },
+    {
+      "slug": "entitytexturefeatures",
+      "side": "client"
+    },
+    {
+      "slug": "not-enough-animations",
+      "side": "client"
+    },
+    {
+      "slug": "sodium",
+      "side": "client"
+    },
+    {
+      "slug": "easyauth",
+      "side": "server"
+    },
+    {
+      "slug": "skinrestorer",
+      "side": "server"
+    },
+    {
+      "slug": "lithium",
+      "side": "server"
+    },
+    {
+      "slug": "ferrite-core",
+      "side": "server"
+    },
+    {
+      "slug": "chunky",
+      "side": "server"
+    }
+  ],
+  "resourcePacks": [
+    {
+      "slug": "fresh-animations",
+      "side": "client"
+    },
+    {
+      "slug": "fa-player-extension",
+      "side": "client"
+    }
+  ]
+}
