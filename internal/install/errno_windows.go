@@ -4,6 +4,7 @@ package install
 
 import (
 	"errors"
+	"strings"
 	"syscall"
 )
 
@@ -19,4 +20,8 @@ func classifyFS(err error) string {
 		return CodeDiskFull
 	}
 	return ""
+}
+
+func foldPath(p string) string {
+	return strings.ToLower(p)
 }

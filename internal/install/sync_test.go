@@ -433,3 +433,66 @@ func TestSyncCancelledLeavesNoPart(t *testing.T) {
 	}
 	noParts(t, mods)
 }
+
+func TestSyncLocalWriteFailureNotRetriedNorNoNetwork(t *testing.T) {
+	a := []byte("alpha")
+	fx := newFixture(t, map[string][]byte{"/a": a})
+	mods := filepath.Join(t.TempDir(), "packmods")
+	if err := os.MkdirAll(filepath.Join(mods, "a.jar.part"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	err := SyncFiles(context.Background(), fx.srv.Client(), []manifest.File{fx.file("mods/a.jar", "/a", a)}, Targets{ModsDir: mods}, newState(), nil)
+	if err == nil {
+		t.Fatal("want error")
+	}
+	var ue *UserError
+	if errors.As(err, &ue) && ue.Code == CodeNoNetwork {
+		t.Fatalf("local error coded no-network: %v", err)
+	}
+	if fx.requests.Load() != 1 {
+		t.Fatalf("retried: %d requests", fx.requests.Load())
+	}
+}
+
+func TestSyncStaleResourcePackReplacedByFriendKept(t *testing.T) {
+	pack := []byte("pack-v1")
+	fx := newFixture(t, map[string][]byte{"/p": pack})
+	root := t.TempDir()
+	packs := filepath.Join(root, "resourcepacks")
+	tg := Targets{ModsDir: filepath.Join(root, "m"), ResourcePackDirs: []string{packs}}
+	st := newState()
+	if err := SyncFiles(context.Background(), fx.srv.Client(), []manifest.File{fx.file("resourcepacks/p.zip", "/p", pack)}, tg, st, nil); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(packs, "p.zip")
+	if err := os.WriteFile(dest, []byte("friend-own"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncFiles(context.Background(), fx.srv.Client(), nil, tg, st, nil); err != nil {
+		t.Fatal(err)
+	}
+	if string(read(t, dest)) != "friend-own" {
+		t.Fatal("friend file deleted")
+	}
+	if _, ok := st.Files[dest]; ok {
+		t.Fatal("entry still in state")
+	}
+}
+
+func TestSyncStaleResourcePackUnchangedRemoved(t *testing.T) {
+	pack := []byte("pack-v1")
+	fx := newFixture(t, map[string][]byte{"/p": pack})
+	root := t.TempDir()
+	packs := filepath.Join(root, "resourcepacks")
+	tg := Targets{ModsDir: filepath.Join(root, "m"), ResourcePackDirs: []string{packs}}
+	st := newState()
+	if err := SyncFiles(context.Background(), fx.srv.Client(), []manifest.File{fx.file("resourcepacks/p.zip", "/p", pack)}, tg, st, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncFiles(context.Background(), fx.srv.Client(), nil, tg, st, nil); err != nil {
+		t.Fatal(err)
+	}
+	if exists(filepath.Join(packs, "p.zip")) || len(st.Files) != 0 {
+		t.Fatal("pack-owned stale file not removed")
+	}
+}

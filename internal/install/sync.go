@@ -56,9 +56,9 @@ func SyncFiles(ctx context.Context, hc *http.Client, files []manifest.File, t Ta
 	if err != nil {
 		return err
 	}
-	desired := make(map[string]bool, len(items))
+	desired := make(map[string]string, len(items))
 	for _, it := range items {
-		desired[it.dest] = true
+		desired[foldPath(it.dest)] = it.dest
 	}
 
 	runCtx, cancel := context.WithCancel(ctx)
@@ -147,10 +147,10 @@ func plan(files []manifest.File, t Targets) ([]item, error) {
 		}
 		for _, d := range dirs {
 			dest := filepath.Join(d, name)
-			if seen[dest] {
+			if seen[foldPath(dest)] {
 				return nil, &UserError{Code: CodeManifestInvalid, Err: fmt.Errorf("duplicate destination %q", f.Path)}
 			}
-			seen[dest] = true
+			seen[foldPath(dest)] = true
 			items = append(items, item{file: f, dest: dest, isMods: isMods, sha: strings.ToLower(f.SHA512)})
 		}
 	}
@@ -203,13 +203,10 @@ func downloadWithRetry(ctx context.Context, hc *http.Client, it item, part strin
 			return ctx.Err()
 		}
 		var ue *UserError
-		if errors.As(err, &ue) && ue.Code != CodeNoNetwork {
+		if !errors.As(err, &ue) || ue.Code != CodeNoNetwork || !isRetryable(ue.Err) {
 			return err
 		}
 		last = err
-		if errors.As(err, &ue) && !isRetryable(ue.Err) {
-			return err
-		}
 		if attempt < maxAttempts {
 			select {
 			case <-ctx.Done():
@@ -251,12 +248,13 @@ func downloadOnce(ctx context.Context, hc *http.Client, it item, part string) er
 		return fsError(err)
 	}
 	h := sha512.New()
-	_, copyErr := io.Copy(io.MultiWriter(out, h), resp.Body)
+	w := &recordWriter{w: io.MultiWriter(out, h)}
+	_, copyErr := io.Copy(w, resp.Body)
 	closeErr := out.Close()
+	if w.err != nil {
+		return fsError(w.err)
+	}
 	if copyErr != nil {
-		if code := classifyFS(copyErr); code != "" {
-			return &UserError{Code: code, Err: copyErr}
-		}
 		return &UserError{Code: CodeNoNetwork, Err: copyErr}
 	}
 	if closeErr != nil {
@@ -266,6 +264,19 @@ func downloadOnce(ctx context.Context, hc *http.Client, it item, part string) er
 		return &UserError{Code: CodeHashMismatch, Err: fmt.Errorf("%s", it.file.Path)}
 	}
 	return nil
+}
+
+type recordWriter struct {
+	w   io.Writer
+	err error
+}
+
+func (r *recordWriter) Write(p []byte) (int, error) {
+	n, err := r.w.Write(p)
+	if err != nil {
+		r.err = err
+	}
+	return n, err
 }
 
 func fsError(err error) error {
@@ -288,16 +299,32 @@ func hashFile(path string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-func removeStale(t Targets, st *State, desired map[string]bool) error {
+func removeStale(t Targets, st *State, desired map[string]string) error {
 	allowed := append([]string{t.ModsDir}, t.ResourcePackDirs...)
 	var firstErr error
 	for dest := range st.Files {
-		if desired[dest] {
+		if exact, ok := desired[foldPath(dest)]; ok {
+			if exact != dest {
+				delete(st.Files, dest)
+			}
 			continue
 		}
 		if !insideAny(allowed, dest) {
 			delete(st.Files, dest)
 			continue
+		}
+		if !insideAny([]string{t.ModsDir}, dest) {
+			sum, err := hashFile(dest)
+			if errors.Is(err, os.ErrNotExist) || (err == nil && sum != st.Files[dest]) {
+				delete(st.Files, dest)
+				continue
+			}
+			if err != nil {
+				if firstErr == nil {
+					firstErr = fsError(err)
+				}
+				continue
+			}
 		}
 		err := os.Remove(dest)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -312,12 +339,12 @@ func removeStale(t Targets, st *State, desired map[string]bool) error {
 }
 
 func insideAny(dirs []string, path string) bool {
-	clean := filepath.Clean(path)
+	parent := foldPath(filepath.Dir(filepath.Clean(path)))
 	for _, d := range dirs {
 		if d == "" {
 			continue
 		}
-		if filepath.Dir(clean) == filepath.Clean(d) {
+		if parent == foldPath(filepath.Clean(d)) {
 			return true
 		}
 	}

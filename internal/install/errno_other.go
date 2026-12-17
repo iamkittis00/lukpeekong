@@ -13,3 +13,7 @@ func classifyFS(err error) string {
 	}
 	return ""
 }
+
+func foldPath(p string) string {
+	return p
+}
