@@ -62,6 +62,7 @@ type Version struct {
 	ID            string        `json:"id"`
 	ProjectID     string        `json:"project_id"`
 	VersionNumber string        `json:"version_number"`
+	VersionType   string        `json:"version_type"`
 	Files         []VersionFile `json:"files"`
 	Dependencies  []Dependency  `json:"dependencies"`
 }
@@ -113,7 +114,13 @@ func (c *Client) LatestVersion(ctx context.Context, slug, mc string, loaders []s
 	if len(versions) == 0 {
 		return nil, fmt.Errorf("%w: %s", ErrNotFound, slug)
 	}
-	return &versions[0], nil
+	best := 0
+	for i := range versions {
+		if typeRank(versions[i].VersionType) < typeRank(versions[best].VersionType) {
+			best = i
+		}
+	}
+	return &versions[best], nil
 }
 
 func (c *Client) ProjectSlug(ctx context.Context, projectID string) (string, error) {
@@ -132,4 +139,16 @@ func (c *Client) VersionProject(ctx context.Context, versionID string) (string, 
 		return "", err
 	}
 	return v.ProjectID, nil
+}
+
+func typeRank(t string) int {
+	switch t {
+	case "release":
+		return 0
+	case "beta":
+		return 1
+	case "alpha":
+		return 2
+	}
+	return 3
 }

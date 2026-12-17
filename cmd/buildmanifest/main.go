@@ -39,13 +39,13 @@ type Lock struct {
 
 type recorder struct {
 	inner *modrinth.Client
-	seen  map[string]string
+	seen  map[string]*modrinth.Version
 }
 
 func (r *recorder) LatestVersion(ctx context.Context, slug, mc string, loaders []string) (*modrinth.Version, error) {
 	v, err := r.inner.LatestVersion(ctx, slug, mc, loaders)
 	if err == nil {
-		r.seen[slug] = v.VersionNumber
+		r.seen[slug] = v
 	}
 	return v, err
 }
@@ -120,7 +120,7 @@ func resolve() error {
 	if err != nil {
 		return err
 	}
-	rec := &recorder{inner: modrinth.New(), seen: map[string]string{}}
+	rec := &recorder{inner: modrinth.New(), seen: map[string]*modrinth.Version{}}
 	files, err := pack.Resolve(ctx, rec, src)
 	if err != nil {
 		return err
@@ -131,7 +131,16 @@ func resolve() error {
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].Slug < files[j].Slug })
 	for _, f := range files {
-		fmt.Fprintf(os.Stderr, "%s\t%s\t%s\n", f.Slug, rec.seen[f.Slug], f.Side)
+		v := rec.seen[f.Slug]
+		if v == nil {
+			fmt.Fprintf(os.Stderr, "%s\t-\t-\t%s\n", f.Slug, f.Side)
+			continue
+		}
+		mark := ""
+		if v.VersionType != "release" {
+			mark = "\t!!! NON-RELEASE"
+		}
+		fmt.Fprintf(os.Stderr, "%s\t%s\t%s\t%s%s\n", f.Slug, v.VersionNumber, v.VersionType, f.Side, mark)
 	}
 	fmt.Fprintf(os.Stderr, "fabricLoader\t%s\n", loader)
 	return writeJSON(lockPath, Lock{FabricLoader: loader, Files: files})

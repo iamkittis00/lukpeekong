@@ -163,11 +163,11 @@
     },
     {
       "slug": "jade",
-      "path": "mods/Jade-1.21.1-Fabric-15.11.1.jar",
-      "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/UyQM9mfd/Jade-1.21.1-Fabric-15.11.1.jar",
-      "sha512": "35470abc118e0af2eeb5a746c034fc0222a77252f74b8f63a4176465db7cb41cff9693d74c1374a33d57ccd78571389e21fb2bfcbdbfef4a893f19700acce55d",
+      "path": "mods/Jade-1.21.1-Fabric-15.10.6.jar",
+      "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/adpNvTZS/Jade-1.21.1-Fabric-15.10.6.jar",
+      "sha512": "fbae1c796368a09c579dd780a1d510fa5ab73f0eca370ddbfe0a9e6ca162e1b806261577306a259773f309dc4938a839b2065c5eef98b2810855c241addf17f5",
       "side": "both",
-      "size": 754374
+      "size": 740746
     },
     {
       "slug": "jamlib",
@@ -275,11 +275,11 @@
     },
     {
       "slug": "simple-voice-chat",
-      "path": "mods/voicechat-fabric-1.21.1-2.6.28.jar",
-      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/qhaeuCW2/voicechat-fabric-1.21.1-2.6.28.jar",
-      "sha512": "7d484a66e8b47410f48eb51592eccc9128873bc831a76bb32b3e3215c8de88613799d95ce8614c4a2af7402ff224115be7578b873c68d0d3acdb226bf0167604",
+      "path": "mods/voicechat-fabric-1.21.1-2.6.22.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/VS5X7jZd/voicechat-fabric-1.21.1-2.6.22.jar",
+      "sha512": "c44e69400ac7349ad6d4699263bde4d87359e03233c31a872eb02542658cfc73a185b46e4361c54cb1ac029a2991bd8eb4d4ea59b1c3e3b43f234087520b325a",
       "side": "both",
-      "size": 5389009
+      "size": 5369475
     },
     {
       "slug": "skinrestorer",
