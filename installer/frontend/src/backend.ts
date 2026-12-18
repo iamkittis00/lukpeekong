@@ -47,14 +47,42 @@ declare global {
   }
 }
 
-export async function loadBridge(): Promise<Bridge> {
+export interface LoadedBridge {
+  bridge: Bridge;
+  available: boolean;
+}
+
+function unavailable(): Promise<never> {
+  return Promise.reject(new Error(JSON.stringify({ code: "unknown" })));
+}
+
+const unavailableBridge: Bridge = {
+  app: {
+    Detect: unavailable,
+    ChooseDir: unavailable,
+    Install: unavailable,
+    Uninstall: unavailable,
+    OpenLogFolder: unavailable,
+    Version: unavailable,
+  },
+  runtime: {
+    EventsOn: () => () => undefined,
+    BrowserOpenURL: () => undefined,
+    Quit: () => undefined,
+  },
+};
+
+export async function loadBridge(): Promise<LoadedBridge> {
   const app = window.go?.main?.App;
   const runtime = window.runtime;
   if (app && runtime) {
-    return { app, runtime };
+    return { bridge: { app, runtime }, available: true };
   }
-  const mock = await import("./mock");
-  return mock.createMockBridge(new URLSearchParams(window.location.search));
+  if (import.meta.env.DEV) {
+    const mock = await import("./mock");
+    return { bridge: mock.createMockBridge(new URLSearchParams(window.location.search)), available: true };
+  }
+  return { bridge: unavailableBridge, available: false };
 }
 
 export function codeFromError(error: unknown): string {

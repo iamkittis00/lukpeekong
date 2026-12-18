@@ -22,7 +22,30 @@ func newTestApp(t *testing.T, dir string) *App {
 	a.emit = func(ProgressEvent) {}
 	a.pickDir = func(string) (string, error) { return "", nil }
 	a.openFolder = func(string) error { return nil }
+	a.fallbackLog = filepath.Join(t.TempDir(), fallbackLogName)
 	return a
+}
+
+func withOfficialLauncher(t *testing.T, dir string) string {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "launcher_profiles.json"), []byte(`{"profiles":{}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func newInstallableApp(t *testing.T) *App {
+	t.Helper()
+	return newTestApp(t, withOfficialLauncher(t, t.TempDir()))
+}
+
+func readFile(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	return string(data)
 }
 
 func codeOf(t *testing.T, err error) string {
@@ -154,7 +177,7 @@ func TestDetectTLauncherDir(t *testing.T) {
 
 func TestInstallPassesOptionsAndReturnsResult(t *testing.T) {
 	dir := t.TempDir()
-	a := newTestApp(t, dir)
+	a := newTestApp(t, withOfficialLauncher(t, dir))
 	var got install.RunOptions
 	a.run = func(_ context.Context, o install.RunOptions, progress func(install.Progress)) (install.Result, error) {
 		got = o
@@ -185,7 +208,7 @@ func TestInstallPassesOptionsAndReturnsResult(t *testing.T) {
 }
 
 func TestInstallOutdatedFallsBackToReleaseURL(t *testing.T) {
-	a := newTestApp(t, t.TempDir())
+	a := newInstallableApp(t)
 	a.run = func(context.Context, install.RunOptions, func(install.Progress)) (install.Result, error) {
 		return install.Result{PackVersion: 2, InstallerOutdated: true}, nil
 	}
@@ -200,7 +223,7 @@ func TestInstallOutdatedFallsBackToReleaseURL(t *testing.T) {
 
 func TestInstallUserErrorReturnsCodeAndLogs(t *testing.T) {
 	dir := t.TempDir()
-	a := newTestApp(t, dir)
+	a := newTestApp(t, withOfficialLauncher(t, dir))
 	a.run = func(context.Context, install.RunOptions, func(install.Progress)) (install.Result, error) {
 		return install.Result{}, &install.UserError{Code: install.CodeNoNetwork, Err: errors.New("dial tcp: timeout")}
 	}
@@ -216,7 +239,7 @@ func TestInstallUserErrorReturnsCodeAndLogs(t *testing.T) {
 
 func TestInstallPlainErrorBecomesUnknown(t *testing.T) {
 	dir := t.TempDir()
-	a := newTestApp(t, dir)
+	a := newTestApp(t, withOfficialLauncher(t, dir))
 	a.run = func(context.Context, install.RunOptions, func(install.Progress)) (install.Result, error) {
 		return install.Result{}, errors.New("launcher profiles file is not a valid json object")
 	}
@@ -242,7 +265,7 @@ func TestInstallMissingDirDoesNotCreateIt(t *testing.T) {
 }
 
 func TestInstallSecondCallWhileRunningIsBusy(t *testing.T) {
-	a := newTestApp(t, t.TempDir())
+	a := newInstallableApp(t)
 	started := make(chan struct{})
 	release := make(chan struct{})
 	a.run = func(context.Context, install.RunOptions, func(install.Progress)) (install.Result, error) {
@@ -279,7 +302,7 @@ func TestLogIsTruncatedWhenTooLarge(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(p.PackDir, logFileName), []byte(big), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	a := newTestApp(t, dir)
+	a := newTestApp(t, withOfficialLauncher(t, dir))
 	a.run = func(context.Context, install.RunOptions, func(install.Progress)) (install.Result, error) {
 		return install.Result{PackVersion: 1}, nil
 	}
@@ -338,7 +361,7 @@ func TestChooseDirCancelKeepsCurrentDir(t *testing.T) {
 
 func TestChooseDirSetsDirUsedByInstall(t *testing.T) {
 	a := newTestApp(t, t.TempDir())
-	chosen := t.TempDir()
+	chosen := withOfficialLauncher(t, t.TempDir())
 	var opened string
 	a.pickDir = func(def string) (string, error) {
 		opened = def
@@ -387,5 +410,84 @@ func TestOpenLogFolderMissingDir(t *testing.T) {
 	a := newTestApp(t, filepath.Join(t.TempDir(), "nope"))
 	if got := codeOf(t, a.OpenLogFolder()); got != install.CodeNoMinecraft {
 		t.Fatalf("code = %q", got)
+	}
+}
+
+func TestInstallWithoutLauncherIsRefusedBeforeRun(t *testing.T) {
+	dir := t.TempDir()
+	a := newTestApp(t, dir)
+	called := false
+	a.run = func(context.Context, install.RunOptions, func(install.Progress)) (install.Result, error) {
+		called = true
+		return install.Result{}, nil
+	}
+	_, err := a.Install()
+	if got := codeOf(t, err); got != codeNoLauncher {
+		t.Fatalf("code = %q, want %q", got, codeNoLauncher)
+	}
+	if called {
+		t.Fatal("install.Run was called although no launcher was found")
+	}
+	if _, statErr := os.Stat(install.NewPaths(dir).PackDir); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("pack dir created in a folder without a launcher (stat err %v)", statErr)
+	}
+	if log := readFile(t, a.fallbackLog); !strings.Contains(log, "no launcher found") {
+		t.Fatalf("refusal not logged:\n%s", log)
+	}
+}
+
+func TestInstallTLauncherOnlyIsAllowed(t *testing.T) {
+	a := newTestApp(t, t.TempDir())
+	a.tlauncherDir = t.TempDir()
+	called := false
+	a.run = func(context.Context, install.RunOptions, func(install.Progress)) (install.Result, error) {
+		called = true
+		return install.Result{PackVersion: 1, Launchers: install.Launchers{TLauncher: true}}, nil
+	}
+	if _, err := a.Install(); err != nil || !called {
+		t.Fatalf("Install() err = %v, run called = %v", err, called)
+	}
+}
+
+func TestUninstallLogFallsBackWhenPackLogUnavailable(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "gone", ".minecraft")
+	a := newTestApp(t, dir)
+	a.uninstall = func(install.RunOptions) error {
+		return errors.New("remove failed: access denied")
+	}
+	if got := codeOf(t, a.Uninstall()); got != codeUnknown {
+		t.Fatalf("code = %q", got)
+	}
+	log := readFile(t, a.fallbackLog)
+	for _, want := range []string{"uninstall failed", "access denied", "open installer.log failed"} {
+		if !strings.Contains(log, want) {
+			t.Fatalf("fallback log missing %q:\n%s", want, log)
+		}
+	}
+}
+
+func TestChooseDirErrorIsLogged(t *testing.T) {
+	a := newTestApp(t, t.TempDir())
+	a.pickDir = func(string) (string, error) { return "", errors.New("dialog exploded") }
+	if _, err := a.ChooseDir(); codeOf(t, err) != codeUnknown {
+		t.Fatalf("ChooseDir() err = %v", err)
+	}
+	if log := readFile(t, a.fallbackLog); !strings.Contains(log, "choose dir failed") || !strings.Contains(log, "dialog exploded") {
+		t.Fatalf("dialog error not logged:\n%s", log)
+	}
+}
+
+func TestOpenLogFolderErrorIsLoggedInPackLog(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(install.NewPaths(dir).PackDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a := newTestApp(t, dir)
+	a.openFolder = func(string) error { return errors.New("explorer missing") }
+	if got := codeOf(t, a.OpenLogFolder()); got != codeUnknown {
+		t.Fatalf("code = %q", got)
+	}
+	if log := readLog(t, dir); !strings.Contains(log, "open log folder failed") || !strings.Contains(log, "explorer missing") {
+		t.Fatalf("explorer error not logged:\n%s", log)
 	}
 }

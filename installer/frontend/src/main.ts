@@ -1,6 +1,6 @@
 import { codeFromError, isProgressEvent, loadBridge } from "./backend";
 import type { Bridge, DetectResult, InstallResult, ProgressEvent } from "./backend";
-import { messageFor } from "./messages";
+import { messageFor, uninstallMessageFor } from "./messages";
 
 type Screen =
   | { kind: "detecting" }
@@ -100,6 +100,10 @@ function launcherNames(official: boolean, tlauncher: boolean): string {
   return "";
 }
 
+function folderProblem(code: string): boolean {
+  return code === "no-minecraft" || code === "no-launcher";
+}
+
 function stepOf(screen: Screen): number {
   switch (screen.kind) {
     case "detecting":
@@ -118,13 +122,14 @@ async function boot(): Promise<void> {
   if (!root) {
     return;
   }
-  const bridge: Bridge = await loadBridge();
+  const loaded = await loadBridge();
+  const bridge: Bridge = loaded.bridge;
 
   const stepLabel = h("p", { class: "step-label" });
   const stepBar = h("ol", { class: "step-bar", attrs: { "aria-hidden": "true" } },
     h("li"), h("li"), h("li"),
   );
-  const content = h("div", { class: "content", attrs: { "aria-live": "polite" } });
+  const content = h("div", { class: "content" });
   const secondary = buildButton("btn-secondary", "secondary");
   const primary = buildButton("btn-primary", "primary");
   const versionText = h("span", { class: "foot-version" });
@@ -213,13 +218,24 @@ async function boot(): Promise<void> {
       ];
     }
     const names = launcherNames(detect.official, detect.tlauncher);
+    if (names === "") {
+      const pick = h("button", { class: "link-button", attrs: { type: "button", id: "choose-dir-link" } }, "เลือกโฟลเดอร์ .minecraft เอง");
+      pick.addEventListener("click", () => void chooseDir(pick));
+      return [
+        field("เจอ Minecraft ที่", h("p", { class: "path", attrs: { id: "minecraft-dir" } }, detect.minecraftDir)),
+        h("hr", { class: "divider" }),
+        field("launcher ที่พบ",
+          h("div", { class: "note note-warning", attrs: { id: "no-launcher" } },
+            h("p", {}, messageFor("no-launcher")),
+            pick,
+          ),
+        ),
+      ];
+    }
     const nodes: Node[] = [
       field("เจอ Minecraft ที่", h("p", { class: "path", attrs: { id: "minecraft-dir" } }, detect.minecraftDir)),
       h("hr", { class: "divider" }),
-      field("launcher ที่พบ",
-        h("p", { class: "field-value" }, names === "" ? "ยังไม่พบ launcher ในโฟลเดอร์นี้" : names),
-        names === "" ? h("p", { class: "hint" }, "ถ้าเล่นผ่าน launcher อื่น ให้เปิดเล่นสักครั้งก่อน หรือกดเปลี่ยนโฟลเดอร์") : null,
-      ),
+      field("launcher ที่พบ", h("p", { class: "field-value" }, names)),
       h("hr", { class: "divider" }),
     ];
     if (detect.installed) {
@@ -241,7 +257,7 @@ async function boot(): Promise<void> {
       h("h2", { class: "screen-title" }, "กำลังติดตั้ง"),
       h("p", { class: "body-text" }, "อย่าปิดหน้าต่างนี้จนกว่าจะเสร็จ ใช้เวลาไม่กี่นาทีขึ้นกับความเร็วเน็ต"),
       track,
-      h("div", { class: "progress-meta" }, count, percent),
+      h("div", { class: "progress-meta", attrs: { role: "status", "aria-live": "polite" } }, count, percent),
       field("ไฟล์ที่กำลังทำ", file),
     ];
   };
@@ -285,9 +301,9 @@ async function boot(): Promise<void> {
   const renderError = (code: string): Node[] => {
     const nodes: Node[] = [
       h("h2", { class: "screen-title" }, "ติดตั้งไม่สำเร็จ"),
-      h("p", { class: "error-text", attrs: { id: "error-message" } }, messageFor(code)),
+      h("p", { class: "error-text", attrs: { id: "error-message", role: "alert" } }, messageFor(code)),
     ];
-    if (code !== "no-minecraft") {
+    if (!folderProblem(code) && !messageFor(code).includes("log")) {
       nodes.push(h("p", { class: "hint" }, "ถ้าลองแล้วยังไม่ได้ กดเปิดโฟลเดอร์ log แล้วส่งไฟล์ installer.log ให้เจ้าของเซิร์ฟ"));
     }
     return nodes;
@@ -312,7 +328,12 @@ async function boot(): Promise<void> {
         if (next.detect.minecraftDir === "") {
           setActions({
             primary: { label: "เลือกโฟลเดอร์เอง", run: () => void chooseDir(primary) },
-            secondary: { label: "ตรวจหาอีกครั้ง", run: () => void detect() },
+            secondary: { label: "ตรวจอีกครั้ง", run: () => void detect() },
+          });
+        } else if (!next.detect.official && !next.detect.tlauncher) {
+          setActions({
+            primary: { label: "ติดตั้งและเตรียมเข้าเซิร์ฟ", run: () => undefined, disabled: true },
+            secondary: { label: "ตรวจอีกครั้ง", run: () => void detect() },
           });
         } else {
           setActions({
@@ -331,12 +352,15 @@ async function boot(): Promise<void> {
         break;
       case "error":
         nodes = renderError(next.code);
-        setActions({
-          primary: { label: "ลองอีกครั้ง", run: () => void startInstall() },
-          secondary: next.code === "no-minecraft"
-            ? { label: "เลือกโฟลเดอร์เอง", run: () => void chooseDir(secondary) }
-            : { label: "เปิดโฟลเดอร์ log", run: () => void openLog() },
-        });
+        setActions(folderProblem(next.code)
+          ? {
+            primary: { label: "ตรวจอีกครั้ง", run: () => void detect() },
+            secondary: { label: "เลือกโฟลเดอร์เอง", run: () => void chooseDir(secondary) },
+          }
+          : {
+            primary: { label: "ลองอีกครั้ง", run: () => void startInstall() },
+            secondary: { label: "เปิดโฟลเดอร์ log", run: () => void openLog() },
+          });
         break;
     }
     setUninstallVisible(next.kind === "start" && next.detect.installed);
@@ -393,6 +417,7 @@ async function boot(): Promise<void> {
     primary.disabled = true;
     secondary.disabled = true;
     button.classList.add("is-busy");
+    button.setAttribute("aria-busy", "true");
     try {
       const chosen = await bridge.app.ChooseDir();
       if (chosen !== "") {
@@ -404,6 +429,7 @@ async function boot(): Promise<void> {
     } finally {
       picking = false;
       button.classList.remove("is-busy");
+      button.setAttribute("aria-busy", "false");
     }
     setButton(primary, primaryAction);
     setButton(secondary, secondaryAction);
@@ -420,7 +446,19 @@ async function boot(): Promise<void> {
 
   const openUninstallModal = (): void => {
     const lastFocus = document.activeElement;
-    const errorSlot = h("p", { class: "modal-error", attrs: { id: "uninstall-error", role: "alert" } });
+    const errorText = h("p", { attrs: { id: "uninstall-error", role: "alert" } });
+    const logLink = h("button", { class: "link-button is-hidden", attrs: { type: "button", id: "uninstall-log", "aria-hidden": "true", tabindex: "-1" } }, "เปิดโฟลเดอร์ log");
+    logLink.addEventListener("click", () => void openLog());
+    const errorSlot = h("div", { class: "modal-error", attrs: { id: "uninstall-error-area" } }, errorText, logLink);
+    const setLogLink = (visible: boolean): void => {
+      logLink.classList.toggle("is-hidden", !visible);
+      logLink.tabIndex = visible ? 0 : -1;
+      if (visible) {
+        logLink.removeAttribute("aria-hidden");
+      } else {
+        logLink.setAttribute("aria-hidden", "true");
+      }
+    };
     const cancel = h("button", { class: "btn btn-secondary", attrs: { type: "button", id: "uninstall-cancel" } }, h("span", { class: "btn-label" }, "ยกเลิก"));
     const confirm = buildButton("btn-danger", "uninstall-confirm");
     setButton(confirm, { label: "ลบลูกพี่ก้องออกจากเครื่อง", run: () => undefined });
@@ -462,7 +500,7 @@ async function boot(): Promise<void> {
       if (event.key !== "Tab") {
         return;
       }
-      const focusable = [cancel, confirm].filter((el) => !el.disabled);
+      const focusable = [logLink, cancel, confirm].filter((el) => !el.disabled && !el.classList.contains("is-hidden"));
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (!first || !last) {
@@ -491,7 +529,8 @@ async function boot(): Promise<void> {
       busy = true;
       cancel.disabled = true;
       setButton(confirm, { label: "ลบลูกพี่ก้องออกจากเครื่อง", run: () => undefined, busy: true });
-      errorSlot.textContent = "";
+      errorText.textContent = "";
+      setLogLink(false);
       void bridge.app.Uninstall().then(
         () => {
           busy = false;
@@ -503,7 +542,9 @@ async function boot(): Promise<void> {
           busy = false;
           cancel.disabled = false;
           setButton(confirm, { label: "ลบลูกพี่ก้องออกจากเครื่อง", run: () => undefined });
-          errorSlot.textContent = `ลบไม่สำเร็จ ${messageFor(codeFromError(error))}`;
+          const message = uninstallMessageFor(codeFromError(error));
+          errorText.textContent = message.text;
+          setLogLink(message.logLink);
           confirm.focus();
         },
       );
@@ -526,6 +567,10 @@ async function boot(): Promise<void> {
     }
   });
 
+  if (!loaded.available) {
+    show({ kind: "error", code: "unknown" });
+    return;
+  }
   try {
     versionText.textContent = `ตัวติดตั้งรุ่น ${await bridge.app.Version()}`;
   } catch {

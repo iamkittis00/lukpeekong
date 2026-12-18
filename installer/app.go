@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -25,8 +26,10 @@ const (
 	maxLogSize          = 1 << 20
 	progressEventName   = "progress"
 	progressGap         = 100 * time.Millisecond
+	fallbackLogName     = "lukpeekong-installer.log"
 	codeUnknown         = "unknown"
 	codeBusy            = "busy"
+	codeNoLauncher      = "no-launcher"
 )
 
 var version = "dev"
@@ -121,15 +124,17 @@ type App struct {
 	pickDir      func(string) (string, error)
 	openFolder   func(string) error
 	now          func() time.Time
+	fallbackLog  string
 }
 
 func NewApp() *App {
 	a := &App{
-		ctx:        context.Background(),
-		run:        install.Run,
-		uninstall:  install.Uninstall,
-		openFolder: openInExplorer,
-		now:        time.Now,
+		ctx:         context.Background(),
+		run:         install.Run,
+		uninstall:   install.Uninstall,
+		openFolder:  openInExplorer,
+		now:         time.Now,
+		fallbackLog: filepath.Join(os.TempDir(), fallbackLogName),
 	}
 	if base, err := os.UserConfigDir(); err == nil {
 		a.tlauncherDir = filepath.Join(base, ".tlauncher")
@@ -211,8 +216,10 @@ func (a *App) ChooseDir() (string, error) {
 		return "", &codeError{code: codeBusy}
 	}
 	defer a.op.Unlock()
-	chosen, err := a.pickDir(a.dir())
+	current := a.dir()
+	chosen, err := a.pickDir(current)
 	if err != nil {
+		a.logOutsideInstall(current, slog.LevelError, "choose dir failed", "error", err.Error())
 		return "", &codeError{code: codeUnknown}
 	}
 	if chosen == "" {
@@ -230,12 +237,49 @@ func openLogFile(minecraftDir string) (*os.File, error) {
 	if err := os.MkdirAll(packDir, 0o755); err != nil {
 		return nil, err
 	}
-	path := filepath.Join(packDir, logFileName)
+	return openAppendLog(filepath.Join(packDir, logFileName))
+}
+
+func openAppendLog(path string) (*os.File, error) {
 	flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
 	if info, err := os.Stat(path); err == nil && info.Size() > maxLogSize {
 		flags = os.O_CREATE | os.O_WRONLY | os.O_TRUNC
 	}
 	return os.OpenFile(path, flags, 0o644)
+}
+
+func (a *App) openLogOutsideInstall(minecraftDir string) (*os.File, error) {
+	packDir := install.NewPaths(minecraftDir).PackDir
+	if isDir(minecraftDir) && isDir(packDir) {
+		if f, err := openAppendLog(filepath.Join(packDir, logFileName)); err == nil {
+			return f, nil
+		}
+	}
+	if a.fallbackLog == "" {
+		return nil, os.ErrNotExist
+	}
+	return openAppendLog(a.fallbackLog)
+}
+
+func (a *App) logOutsideInstall(minecraftDir string, level slog.Level, msg string, args ...any) {
+	f, err := a.openLogOutsideInstall(minecraftDir)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	slog.New(slog.NewTextHandler(f, nil)).Log(context.Background(), level, msg, args...)
+}
+
+func (a *App) writeFallback(data []byte) {
+	if a.fallbackLog == "" {
+		return
+	}
+	f, err := openAppendLog(a.fallbackLog)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	f.Write(data)
 }
 
 func (a *App) Install() (InstallResult, error) {
@@ -245,13 +289,17 @@ func (a *App) Install() (InstallResult, error) {
 	defer a.op.Unlock()
 
 	d := a.dir()
+	l := install.DetectLaunchers(d, a.tlauncherDir)
+	if isDir(d) && len(l.OfficialProfileFiles) == 0 && !l.TLauncher {
+		a.logOutsideInstall(d, slog.LevelError, "install refused: no launcher found", "installerVersion", version, "minecraftDir", d)
+		return InstallResult{}, &codeError{code: codeNoLauncher}
+	}
 	var w io.Writer = io.Discard
 	if f, err := openLogFile(d); err == nil {
 		defer f.Close()
 		w = f
 	}
 	log := slog.New(slog.NewTextHandler(w, nil))
-	l := install.DetectLaunchers(d, a.tlauncherDir)
 	log.Info("install start", "installerVersion", version, "minecraftDir", d, "official", len(l.OfficialProfileFiles), "tlauncher", l.TLauncher)
 
 	th := newThrottle(a.now, progressGap, a.emit)
@@ -299,9 +347,17 @@ func (a *App) Uninstall() error {
 	}
 	code := errorCode(err)
 	log.Error("uninstall failed", "code", code, "error", err.Error())
-	if f, ferr := openLogFile(d); ferr == nil {
-		f.Write(buf.Bytes())
-		f.Close()
+	f, ferr := openLogFile(d)
+	if ferr != nil {
+		log.Error("open installer.log failed", "error", ferr.Error())
+		a.writeFallback(buf.Bytes())
+		return &codeError{code: code}
+	}
+	_, werr := f.Write(buf.Bytes())
+	cerr := f.Close()
+	if werr != nil || cerr != nil {
+		log.Error("write installer.log failed", "writeError", fmt.Sprint(werr), "closeError", fmt.Sprint(cerr))
+		a.writeFallback(buf.Bytes())
 	}
 	return &codeError{code: code}
 }
@@ -316,6 +372,7 @@ func (a *App) OpenLogFolder() error {
 		return &codeError{code: install.CodeNoMinecraft}
 	}
 	if err := a.openFolder(target); err != nil {
+		a.logOutsideInstall(d, slog.LevelError, "open log folder failed", "folder", target, "error", err.Error())
 		return &codeError{code: codeUnknown}
 	}
 	return nil

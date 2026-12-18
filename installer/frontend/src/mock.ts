@@ -38,7 +38,7 @@ export function createMockBridge(params: URLSearchParams): Bridge {
         await wait(Number(params.get("detect") ?? "400"));
         return {
           minecraftDir: dir,
-          official: dir !== "" && scene !== "tlauncher",
+          official: dir !== "" && scene !== "tlauncher" && scene !== "nolauncher",
           tlauncher: dir !== "" && (scene === "tlauncher" || scene === "installed"),
           installed: dir !== "" && installed,
           packVersion: installed ? 3 : 0,

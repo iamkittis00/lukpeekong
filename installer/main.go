@@ -18,7 +18,7 @@ func main() {
 	err := wails.Run(&options.App{
 		Title:            "ลูกพี่ก้อง",
 		Width:            560,
-		Height:           700,
+		Height:           640,
 		DisableResize:    true,
 		BackgroundColour: &options.RGBA{R: 241, G: 245, B: 249, A: 255},
 		AssetServer:      &assetserver.Options{Assets: assets},
