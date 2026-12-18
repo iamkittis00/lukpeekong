@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 User=@SERVER_USER@
 WorkingDirectory=@SERVER_DIR@
-ExecStart=/usr/bin/screen -DmS mc @JAVA_BIN@ -Xms2G -Xmx4G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -jar @SERVER_DIR@/fabric-server.jar nogui
+ExecStart=/usr/bin/screen -DmS mc "@JAVA_BIN@" -Xms2G -Xmx4G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -jar "@SERVER_DIR@/fabric-server.jar" nogui
 ExecStop=/usr/bin/screen -p 0 -S mc -X stuff "stop^M"
 TimeoutStopSec=60
 Restart=always

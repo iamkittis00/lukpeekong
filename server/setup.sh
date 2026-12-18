@@ -25,14 +25,20 @@ for name in SERVER_DIR OLD_SERVER_DIR JAVA_BIN SERVER_USER; do
     fail "ยังไม่ได้ตั้งค่า $name ใน $ENV_FILE"
   fi
   case "$value" in
-    *$'\n'* | *@*) fail "ค่า $name มีอักขระที่ใช้ไม่ได้" ;;
+    *[[:space:]]* | *%*) fail "ค่า $name ต้องไม่มีช่องว่างหรือเครื่องหมาย %" ;;
+    *@*) fail "ค่า $name มีอักขระที่ใช้ไม่ได้" ;;
   esac
 done
+SERVER_DIR="${SERVER_DIR%/}"
+OLD_SERVER_DIR="${OLD_SERVER_DIR%/}"
 case "$SERVER_DIR" in
-  /*) ;;
+  /?*) ;;
   *) fail "SERVER_DIR ต้องเป็น path เต็ม" ;;
 esac
-[ "${SERVER_DIR%/}" != "${OLD_SERVER_DIR%/}" ] || fail "SERVER_DIR ต้องไม่ใช่โฟลเดอร์เซิร์ฟเดิม"
+[ "$SERVER_DIR" != "$OLD_SERVER_DIR" ] || fail "SERVER_DIR ต้องไม่ใช่โฟลเดอร์เซิร์ฟเดิม"
+if [ "${MANIFEST_URL:-}" = "changeme" ]; then
+  fail "ยังไม่ได้ตั้งค่า MANIFEST_URL ใน $ENV_FILE"
+fi
 MANIFEST_URL="${MANIFEST_URL:-$DEFAULT_MANIFEST_URL}"
 
 command -v python3 >/dev/null || fail "ไม่พบ python3"
@@ -40,7 +46,11 @@ command -v curl >/dev/null || fail "ไม่พบ curl"
 [ -x "$JAVA_BIN" ] || fail "ไม่พบ java ที่ $JAVA_BIN"
 [ -r "$UNIT_FILE" ] || fail "อ่าน $UNIT_FILE ไม่ได้"
 
-if grep -qxF "WorkingDirectory=$SERVER_DIR" "$UNIT_FILE" && [ "$(systemctl is-active "$SERVICE" 2>/dev/null || true)" = "active" ]; then
+unit_uses_server_dir() {
+  sed -n "s/^[[:space:]]*WorkingDirectory=[[:space:]]*//p" "$UNIT_FILE" | sed "s:/*[[:space:]]*\$::" | grep -xF "$SERVER_DIR" >/dev/null
+}
+
+if unit_uses_server_dir && [ "$(systemctl is-active "$SERVICE" 2>/dev/null || true)" = "active" ]; then
   fail "เซิร์ฟ Fabric กำลังรันอยู่ หยุดเซิร์ฟก่อน หรือใช้ sync_mods.py --restart เพื่ออัปเดต mod"
 fi
 
@@ -70,7 +80,7 @@ for entry in json.load(sys.stdin):
     if entry.get("stable") is True and isinstance(version, str) and re.match(r"^[0-9A-Za-z.+-]+$", version):
         print(version)
         break
-')"
+')" || fail "โหลดรายชื่อ Fabric installer ไม่สำเร็จ"
 [ -n "$INSTALLER_VERSION" ] || fail "หา Fabric installer รุ่น stable ไม่เจอ"
 
 LAUNCHER_URL="https://meta.fabricmc.net/v2/versions/loader/$MC_VERSION/$LOADER_VERSION/$INSTALLER_VERSION/server/jar"
@@ -134,7 +144,7 @@ mv -f "$SERVER_DIR/minecraft.service.new.tmp" "$SERVER_DIR/minecraft.service.new
 BACKUP="$OLD_SERVER_DIR/minecraft.service.paper"
 if [ -e "$BACKUP" ]; then
   echo "มีไฟล์สำรอง unit เดิมอยู่แล้ว: $BACKUP"
-elif grep -qxF "WorkingDirectory=$SERVER_DIR" "$UNIT_FILE"; then
+elif unit_uses_server_dir; then
   echo "unit ปัจจุบันชี้ไปที่เซิร์ฟ Fabric แล้ว ไม่สร้างไฟล์สำรองทับ" >&2
 else
   cp "$UNIT_FILE" "$BACKUP"
