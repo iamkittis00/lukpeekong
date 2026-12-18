@@ -8,6 +8,7 @@
 - ลิงก์ที่ตัวติดตั้งใช้อ่านรายการ mod เป็นลิงก์คงที่ ชี้ไปที่ release ล่าสุดเสมอ:
   `https://github.com/iamkittis00/lukpeekong/releases/latest/download/manifest.json`
 - tag ที่มีเครื่องหมาย `-` (เช่น `v0.1.0-test1`) จะเป็น pre-release ซึ่ง `releases/latest` ไม่ชี้ไป ใช้ทดสอบ pipeline ได้โดยไม่กระทบเพื่อน
+- manifest ของแต่ละรุ่นชี้ไฟล์ `overrides.zip` และตัวติดตั้งของ release นั้นเองด้วย URL แบบ `https://github.com/iamkittis00/lukpeekong/releases/download/<tag>/<ไฟล์>` ส่วนตัวติดตั้งยังอ่านจากลิงก์ `releases/latest` เสมอ ดังนั้นตัวติดตั้งของเพื่อนมองไม่เห็น pre-release แต่ถ้าอยากทดสอบฝั่งเซิร์ฟ ให้ส่ง manifest ของ pre-release ให้ `sync_mods.py` ผ่าน URL ของ tag นั้น: `https://github.com/iamkittis00/lukpeekong/releases/download/<tag>/manifest.json`
 - ไม่มี secret ที่ต้องตั้งเอง workflow ใช้ `GITHUB_TOKEN` ที่ GitHub ให้อัตโนมัติ
 
 ## อัปเดต mod
@@ -24,7 +25,7 @@
 เพื่อนที่เปิดตัวติดตั้งหลัง release จะได้ mod ชุดใหม่ทันที ถ้าเซิร์ฟยังเป็นชุดเก่าจะเข้าเซิร์ฟไม่ได้ ดังนั้นต้องทำตามลำดับนี้เสมอ
 
 1. สร้าง manifest ชุดใหม่ไว้ตรวจก่อน (ไม่ต้อง release):
-   `go run ./cmd/buildmanifest -emit dist -base-url <URL ฐานของ release> -installer-version <เวอร์ชัน>`
+   `go run ./cmd/buildmanifest -emit dist -base-url https://github.com/iamkittis00/lukpeekong/releases/download/<tag> -installer-version <เวอร์ชัน>`
 2. บนเครื่องเซิร์ฟ: ตรวจว่าไม่มีผู้เล่นออนไลน์ แล้วรัน
    `python3 server/sync_mods.py --manifest-url <URL> --server-dir <SERVER_DIR> --restart`
    ค่าที่ต้องใช้อยู่ในไฟล์ `.env.server` บนเครื่องเซิร์ฟ (ไฟล์นี้ไม่อยู่ใน git)
