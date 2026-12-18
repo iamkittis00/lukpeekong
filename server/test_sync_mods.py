@@ -245,11 +245,17 @@ def test_render_busy_no_match_exit_one():
     assert sync_mods.render_busy(runner_returning(1, "")) is False
 
 
-def test_render_busy_pgrep_missing_warns(capsys):
+def test_render_busy_pgrep_missing_fails_closed(capsys):
     def run(cmd):
         raise FileNotFoundError("pgrep")
 
-    assert sync_mods.render_busy(run) is False
+    assert sync_mods.render_busy(run) is True
+    assert "pgrep" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("code", [2, 3, 127])
+def test_render_busy_pgrep_error_fails_closed(code, capsys):
+    assert sync_mods.render_busy(runner_returning(code, "")) is True
     assert "pgrep" in capsys.readouterr().err
 
 
@@ -323,7 +329,9 @@ class Env:
         if cmd[:2] == ["pgrep", "-af"]:
             return SimpleNamespace(returncode=0 if self.busy_out else 1, stdout=self.busy_out)
         if "is-active" in cmd:
-            return SimpleNamespace(returncode=0 if self.active == 0 else 3, stdout="")
+            if isinstance(self.active, str):
+                return SimpleNamespace(returncode=3, stdout=self.active + "\n")
+            return SimpleNamespace(returncode=0 if self.active == 0 else 3, stdout="active\n" if self.active == 0 else "inactive\n")
         if "stop" in cmd:
             return SimpleNamespace(returncode=self.stop_code, stdout="")
         if "start" in cmd:
@@ -337,7 +345,10 @@ class Env:
 
     def run(self, *extra):
         args = ["--manifest-url", "https://example.com/manifest.json", "--server-dir", str(self.tmp_path), *extra]
-        return sync_mods.main(args, runner=self.runner, fetch=self.fetch)
+        return sync_mods.main(args, runner=self.runner, fetch=self.fetch, manifest_fetch=self.manifest_fetch)
+
+    def manifest_fetch(self, url):
+        return json.dumps(manifest_of([self.entry], 5)).encode()
 
     def systemctl(self):
         return [c[3] for c in self.calls if c[:3] == ["sudo", "-n", "systemctl"]]
@@ -383,7 +394,7 @@ def test_main_restart_start_failure_exits_1(tmp_path):
 
 def test_main_manifest_failure_does_not_stop_server(tmp_path):
     env = Env(tmp_path)
-    env.fetch = lambda url: b"garbage"
+    env.manifest_fetch = lambda url: b"garbage"
     assert env.run("--restart") == 1
     assert env.systemctl() == []
 
@@ -402,3 +413,65 @@ def test_main_without_restart_syncs_when_stopped(tmp_path):
     assert env.systemctl() == []
     assert (tmp_path / "mods" / "a.jar").exists()
     assert (tmp_path / "server.properties").exists()
+
+
+@pytest.mark.parametrize("state", ["activating", "deactivating", "reloading", "unknown"])
+def test_main_without_restart_refuses_transitional_states(tmp_path, state):
+    env = Env(tmp_path, active=state)
+    assert env.run() == 3
+    assert not (tmp_path / "mods").exists()
+
+
+def test_main_without_restart_syncs_when_failed(tmp_path):
+    env = Env(tmp_path, active="failed")
+    assert env.run() == 0
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "text",
+        {"path": "mods/a.jar", "url": "https://x/a", "side": "both"},
+        {"path": "mods/a.jar", "sha512": "0" * 128, "side": "both"},
+        {"path": 5, "url": "https://x/a", "sha512": "0" * 128, "side": "both"},
+    ],
+)
+def test_load_manifest_rejects_bad_items(item):
+    body = json.dumps({"packVersion": 3, "files": [item]}).encode()
+    with pytest.raises(ValueError):
+        sync_mods.load_manifest("https://example.com/m.json", lambda u: body)
+
+
+def test_main_bad_manifest_item_exits_1_without_traceback(tmp_path, capsys):
+    env = Env(tmp_path)
+    env.manifest_fetch = lambda url: json.dumps({"packVersion": 3, "files": [{"path": "mods/a.jar"}]}).encode()
+    assert env.run("--restart") == 1
+    assert env.systemctl() == []
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_main_real_manifest_path_uses_30s_timeout_and_bounded_read(tmp_path, monkeypatch):
+    seen = {}
+    body = valid_manifest_bytes()
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self, size=-1):
+            seen["size"] = size
+            return body
+
+    def fake_urlopen(request, timeout=None):
+        seen["timeout"] = timeout
+        return FakeResponse()
+
+    monkeypatch.setattr(sync_mods.urllib.request, "urlopen", fake_urlopen)
+    env = Env(tmp_path, active=1)
+    args = ["--manifest-url", "https://example.com/manifest.json", "--server-dir", str(tmp_path)]
+    assert sync_mods.main(args, runner=env.runner, fetch=env.fetch) == 0
+    assert seen["timeout"] == 30
+    assert seen["size"] == 1024 * 1024 + 1

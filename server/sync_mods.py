@@ -50,6 +50,11 @@ def load_manifest(url, fetch=None):
         raise ValueError("packVersion ไม่ถูกต้อง")
     if not isinstance(manifest.get("files"), list):
         raise ValueError("files ไม่ถูกต้อง")
+    for item in manifest["files"]:
+        if not isinstance(item, dict) or not all(
+            isinstance(item.get(key), str) for key in ("path", "url", "sha512", "side")
+        ):
+            raise ValueError("รายการไฟล์ใน manifest ไม่ถูกต้อง")
     return manifest
 
 
@@ -154,10 +159,13 @@ def render_busy(runner=None):
     try:
         result = runner(["pgrep", "-af", PGREP_PATTERN])
     except FileNotFoundError:
-        print("คำเตือน: ไม่พบคำสั่ง pgrep จึงตรวจงานเรนเดอร์ไม่ได้", file=sys.stderr)
+        print("ไม่พบคำสั่ง pgrep จึงตรวจงานเรนเดอร์ไม่ได้ ถือว่ากำลังเรนเดอร์", file=sys.stderr)
+        return True
+    if result.returncode == 1:
         return False
     if result.returncode != 0:
-        return False
+        print("pgrep ทำงานผิดพลาด ถือว่ากำลังเรนเดอร์", file=sys.stderr)
+        return True
     ignore = {str(os.getpid()), str(os.getppid())}
     for line in (result.stdout or "").splitlines():
         line = line.strip()
@@ -227,19 +235,20 @@ def do_sync(manifest, server_dir, fetch):
     )
 
 
-def main(argv=None, runner=None, fetch=None):
+def main(argv=None, runner=None, fetch=None, manifest_fetch=None):
     args = parse_args(argv)
     runner = runner or run_command
     fetch = fetch or default_fetch
     server_dir = Path(args.server_dir)
     try:
-        manifest = load_manifest(args.manifest_url, fetch)
+        manifest = load_manifest(args.manifest_url, manifest_fetch)
     except (ValueError, OSError) as error:
         print(f"โหลด manifest ไม่สำเร็จ: {error}", file=sys.stderr)
         return 1
     if not args.restart:
-        if runner(["systemctl", "is-active", SERVICE]).returncode == 0:
-            print("เซิร์ฟกำลังทำงานอยู่ หยุดเซิร์ฟก่อน หรือใช้ --restart", file=sys.stderr)
+        state = runner(["systemctl", "is-active", SERVICE])
+        if (state.stdout or "").strip() not in ("inactive", "failed"):
+            print("เซิร์ฟไม่ได้หยุดอยู่ หยุดเซิร์ฟก่อน หรือใช้ --restart", file=sys.stderr)
             return 3
         try:
             do_sync(manifest, server_dir, fetch)
