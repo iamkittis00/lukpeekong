@@ -14,6 +14,13 @@ fail() {
   exit 1
 }
 
+RENDER_ONLY=0
+case "${1:-}" in
+  "") ;;
+  --render-unit-only) RENDER_ONLY=1 ;;
+  *) fail "ไม่รู้จักตัวเลือก $1" ;;
+esac
+
 [ -f "$ENV_FILE" ] || fail "ไม่พบไฟล์ตั้งค่า $ENV_FILE"
 set -a
 . "$ENV_FILE"
@@ -44,6 +51,23 @@ MANIFEST_URL="${MANIFEST_URL:-$DEFAULT_MANIFEST_URL}"
 command -v python3 >/dev/null || fail "ไม่พบ python3"
 command -v curl >/dev/null || fail "ไม่พบ curl"
 [ -x "$JAVA_BIN" ] || fail "ไม่พบ java ที่ $JAVA_BIN"
+
+render_unit() {
+  unit="$(<"$SCRIPT_DIR/templates/minecraft.service.in")"
+  unit="${unit//@SERVER_DIR@/"$SERVER_DIR"}"
+  unit="${unit//@SERVER_USER@/"$SERVER_USER"}"
+  unit="${unit//@JAVA_BIN@/"$JAVA_BIN"}"
+  printf "%s\n" "$unit" > "$SERVER_DIR/minecraft.service.new.tmp"
+  mv -f "$SERVER_DIR/minecraft.service.new.tmp" "$SERVER_DIR/minecraft.service.new"
+}
+
+if [ "$RENDER_ONLY" = 1 ]; then
+  [ -d "$SERVER_DIR" ] || fail "ไม่พบโฟลเดอร์ $SERVER_DIR"
+  render_unit
+  echo "เขียน unit ใหม่ไว้ที่ $SERVER_DIR/minecraft.service.new แล้ว"
+  exit 0
+fi
+
 [ -r "$UNIT_FILE" ] || fail "อ่าน $UNIT_FILE ไม่ได้"
 
 unit_uses_server_dir() {
@@ -134,12 +158,7 @@ set_motd(sys.argv[3], manifest["packVersion"])
 print("sync mod: เพิ่ม %d ลบ %d คงเดิม %d" % (len(result["added"]), len(result["removed"]), len(result["kept"])))
 PY
 
-unit="$(<"$SCRIPT_DIR/templates/minecraft.service.in")"
-unit="${unit//@SERVER_DIR@/"$SERVER_DIR"}"
-unit="${unit//@SERVER_USER@/"$SERVER_USER"}"
-unit="${unit//@JAVA_BIN@/"$JAVA_BIN"}"
-printf "%s\n" "$unit" > "$SERVER_DIR/minecraft.service.new.tmp"
-mv -f "$SERVER_DIR/minecraft.service.new.tmp" "$SERVER_DIR/minecraft.service.new"
+render_unit
 
 BACKUP="$OLD_SERVER_DIR/minecraft.service.paper"
 if [ -e "$BACKUP" ]; then
